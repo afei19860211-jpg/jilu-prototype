@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>肌录 · 下一步开发路径 v1.0 — 讨论稿</title>
+<style>
+  :root {
+    --bg: #0E1F2C; --bg-deep: #0A1721; --surface: #16293A; --surface-2: #1E3448;
+    --ink: #EDEEEC; --ink-soft: #A9B7C2; --accent: #E39A45; --ok: #5FBF8A; --warn: #E45260;
+    --font-d: 'Archivo', system-ui, sans-serif; --font-t: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-t); font-size: 16px; line-height: 1.6; padding-bottom: 80px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 56px 0 8px; }
+  .crumb { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 18px; }
+  h1 { font-family: var(--font-d); font-weight: 900; font-size: clamp(30px, 4.2vw, 52px); line-height: 1.1; letter-spacing: -0.01em; }
+  h1 span { color: var(--accent); }
+  .baseline { margin-top: 18px; font-size: 14.5px; color: var(--ink-soft); }
+  .baseline b { color: var(--ink); font-weight: 600; }
+  h2 { font-family: var(--font-d); font-size: 22px; margin: 52px 0 6px; letter-spacing: 0; }
+  .h2sub { font-size: 14px; color: var(--ink-soft); margin-bottom: 20px; }
+
+  /* 已完成带 */
+  .done-band { background: var(--bg-deep); border-left: 4px solid var(--ok); padding: 18px 22px; margin-top: 26px; }
+  .done-band .t { font-weight: 700; color: var(--ok); font-size: 14px; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--surface); border: 1px solid var(--surface-2); font-size: 13.5px; padding: 6px 12px; color: var(--ink); }
+  .chip i { font-style: normal; color: var(--ok); margin-right: 6px; }
+
+  /* 泳道 */
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .lane { background: var(--bg-deep); padding: 20px 18px 18px; border-top: 4px solid var(--accent); display: flex; flex-direction: column; gap: 12px; }
+  .lane.l2 { border-top-color: #7DA2FF; }
+  .lane.l3 { border-top-color: #6B7A89; }
+  .lane .ph { font-family: var(--font-d); font-weight: 800; font-size: 17px; }
+  .lane .ph small { display: block; font-family: var(--font-t); font-weight: 400; font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
+  .task { background: var(--surface); border: 1px solid var(--surface-2); padding: 12px 14px; }
+  .task b { font-size: 14.5px; display: block; }
+  .task p { font-size: 13px; color: var(--ink-soft); margin-top: 5px; line-height: 1.55; }
+  .task .meta { display: flex; gap: 10px; margin-top: 8px; font-size: 12px; flex-wrap: wrap; }
+  .tag { padding: 2px 8px; border: 1px solid var(--surface-2); color: var(--ink-soft); }
+  .tag.tdd { color: var(--accent); border-color: rgba(227,154,69,.45); }
+  .tag.user { color: var(--warn); border-color: rgba(228,82,96,.55); font-weight: 600; }
+
+  /* 关键路径流程 */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin-top: 18px; }
+  .node { background: var(--surface); border: 1px solid var(--surface-2); padding: 12px 16px; font-size: 13.5px; display: flex; flex-direction: column; justify-content: center; min-width: 128px; }
+  .node b { font-size: 13.5px; }
+  .node small { color: var(--ink-soft); font-size: 12px; margin-top: 2px; }
+  .node.gate { border-color: rgba(228,82,96,.6); }
+  .node.gate b { color: var(--warn); }
+  .node.done { border-color: rgba(95,191,138,.5); }
+  .node.done b { color: var(--ok); }
+  .arr { display: flex; align-items: center; padding: 0 6px; color: var(--accent); font-weight: 700; }
+  .flow-row { display: flex; flex-wrap: wrap; align-items: stretch; }
+
+  /* 决策点 */
+  .decisions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .dec { background: rgba(227,154,69,.08); border: 1px solid rgba(227,154,69,.4); padding: 16px 18px; }
+  .dec .no { font-family: var(--font-d); font-weight: 900; color: var(--accent); font-size: 15px; }
+  .dec b { display: block; margin: 6px 0 6px; font-size: 15px; }
+  .dec p { font-size: 13.5px; color: var(--ink-soft); }
+  .dec .rec { margin-top: 8px; font-size: 13px; color: var(--ink); background: var(--surface); padding: 6px 10px; display: inline-block; }
+  .dec .rec::before { content: '建议 '; color: var(--accent); font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--surface-2); vertical-align: top; }
+  th { color: var(--ink-soft); font-weight: 600; font-size: 13px; }
+  .n { color: var(--ink-soft); font-feature-settings: 'tnum' 1; }
+  .risk-hi { color: var(--warn); font-weight: 600; }
+  footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--surface-2); font-size: 13px; color: var(--ink-soft); }
+  @media (max-width: 900px) { .lanes, .decisions { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="crumb">肌录 · 软件工程讨论稿 · 2026-11-29</p>
+  <h1>原型定稿之后：<br />三条泳道，<span>一次出包</span>。</h1>
+  <p class="baseline">需求基线 <b>PRD v1.7.4 / SRS v2.8</b> · 原型 final-2 · 工程现状 <b>domain 11 模块 · 7 页面 · ~90 单测绿</b> · H5 测试版已上线（v41）<br />
+  技术路线不变：uni-app Vue3 单代码库 · 零后端 · 方案 C 双端同周首发（小程序 + Android APK），iOS 后置</p>
+</header>
+
+<section>
+  <h2>① 已经在岸上的</h2>
+  <p class="h2sub">M0–M8 全部完成并经 Vitest 与线上 H5 实证——下一程从「P0 收尾」起跳，不是从零。</p>
+  <div class="done-band">
+    <div class="t">已完成里程碑</div>
+    <div class="chips">
+      <span class="chip"><i>✓</i>M0 工程骨架</span>
+      <span class="chip"><i>✓</i>M1 加重引擎四件</span>
+      <span class="chip"><i>✓</i>M2 组模型三件</span>
+      <span class="chip"><i>✓</i>M3 数据层（T1–T8 + 1335 条）</span>
+      <span class="chip"><i>✓</i>M4 五 Tab + 首页</span>
+      <span class="chip"><i>✓</i>M5 动作库（搜索/筛选/详情/我的记录）</span>
+      <span class="chip"><i>✓</i>M6 训练执行闭环（组序列/递减/DropSet/计时）</span>
+      <span class="chip"><i>✓</i>M7 计划与模板（T3×13 / CT×11 / 用户模板）</span>
+      <span class="chip"><i>✓</i>M8 历史 Tab（月报/热力/e1RM 曲线）</span>
+      <span class="chip"><i>✓</i>拉伸 Tab 56 条 + 工具箱真算</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>② 剩余路径：三阶段</h2>
+  <p class="h2sub">估时为净开发工作日（不含等待用户提供前置项的时间）。</p>
+  <div class="lanes">
+    <div class="lane">
+      <div class="ph">阶段一 · P0 收尾<small>≈ 3–4 个工作日 → H5 v1.0-rc</small></div>
+      <div class="task"><b>M9a · AI 教练预设问答库（首批离线）</b>
+        <p>50–100 条问答，四层证据标注（L1 指南/L2 结构化表/L3 书籍 RAG/L4 达人卡）、拒答三态、安全红旗。语料：达人 19 条 FAQ 候选 + RAG v4 蒸馏卡。</p>
+        <div class="meta"><span class="tag tdd">TDD 数据断言</span><span class="tag">PRD 5.7</span></div></div>
+      <div class="task"><b>M9b · 每日身体开发卡</b>
+        <p>T8 日常 12 条（日本坐/青蛙趴/靠墙蹲…），首页卡片入口 + 打卡记录，无 streak 概念。</p>
+        <div class="meta"><span class="tag tdd">复用 plan 域</span><span class="tag">PRD 5.2.6</span></div></div>
+      <div class="task"><b>M10a · 我的页补全</b>
+        <p>设置（单位/休息默认值）+ 数据导出 JSON（零后端架构的数据主权出口）。</p>
+        <div class="meta"><span class="tag">store 扩展</span><span class="tag">PRD 5.12</span></div></div>
+      <div class="task"><b>长尾三项</b>
+        <p>exAll 172 条英文兜底名入映射；慢网首开骨架屏；页内空态文案统一。</p>
+        <div class="meta"><span class="tag">体验债</span></div></div>
+    </div>
+    <div class="lane l2">
+      <div class="ph">阶段二 · 双端出包 M11<small>≈ 2–3 个工作日 + 前置项等待</small></div>
+      <div class="task"><b>微信小程序适配</b>
+        <p>条件编译收口 io 层；packageData 1.35MB 走分包（主包 &lt;2MB 红线）；体验版白名单发布。</p>
+        <div class="meta"><span class="tag user">需你：微信小程序 AppID</span><span class="tag">方案 C</span></div></div>
+      <div class="task"><b>Android APK</b>
+        <p>HBuilderX 云打包；锁屏组间提醒与语音包容器按 SRS 9.x 条件编译；侧载分发。</p>
+        <div class="meta"><span class="tag user">需你：HBuilderX 账号</span><span class="tag">重度执行端</span></div></div>
+      <div class="task"><b>验收两道门</b>
+        <p>L3 miniprogram-automator 全路径冒烟（开练→记组→计时→总结→历史）；L5 你的真机走查一次收口。</p>
+        <div class="meta"><span class="tag">测试分层</span></div></div>
+    </div>
+    <div class="lane l3">
+      <div class="ph">阶段三 · 二批池<small>上线后迭代，不阻塞出包</small></div>
+      <div class="task"><b>B 级 7 项（头牌：疲劳模型）</b>
+        <p>openGym 调研的疲劳模型全套公式已在档；其余 6 项回头梳理。</p>
+        <div class="meta"><span class="tag">PRD 二批表</span></div></div>
+      <div class="task"><b>AI 云函数完整版</b>
+        <p>预设库之上的联网问答 + AI 计划生成；严格接地与拒答同规。</p>
+        <div class="meta"><span class="tag">二批</span><span class="tag">PRD 5.7</span></div></div>
+      <div class="task"><b>分享卡 / 身体数据</b>
+        <p>战绩分享卡（首批已留数据接口）；身体数据与照片。</p>
+        <div class="meta"><span class="tag">二批</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>③ 关键路径</h2>
+  <p class="h2sub">两个红色闸门是用户前置项——它们不阻塞阶段一开发，但阻塞出包。</p>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="node done"><b>✓ M0–M8</b><small>域层+五Tab+闭环</small></div><span class="arr">→</span>
+      <div class="node"><b>阶段一 P0 收尾</b><small>AI 问答/身体开发/我的页</small></div><span class="arr">→</span>
+      <div class="node"><b>H5 v1.0-rc</b><small>功能完整候选版</small></div><span class="arr">→</span>
+      <div class="node gate"><b>▣ AppID</b><small>小程序注册（你）</small></div><span class="arr">→</span>
+      <div class="node"><b>小程序体验版</b><small>分包+白名单</small></div><span class="arr">→</span>
+      <div class="node gate"><b>▣ HBuilderX</b><small>账号（你）</small></div><span class="arr">→</span>
+      <div class="node"><b>Android APK</b><small>云打包+侧载</small></div><span class="arr">→</span>
+      <div class="node"><b>双端首发</b><small>跨端引导卡</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>④ 三个待你拍板的决策</h2>
+  <div class="decisions">
+    <div class="dec"><span class="no">D1</span><b>AI 问答库首发规模</b>
+      <p>50 条起步还是 100 条全量？50 条可提前 1 天进入 rc；100 条一次到位但蒸馏工作量翻倍。</p>
+      <span class="rec">50 条起步，二批补足到 100</span></div>
+    <div class="dec"><span class="no">D2</span><b>双端出包顺序</b>
+      <p>并行推进还是先小程序后 APK？并行省时但排障交叉；串行每端都有干净验收窗口。</p>
+      <span class="rec">先小程序（获客面），APK 紧随 2 天内</span></div>
+    <div class="dec"><span class="no">D3</span><b>前置项提交时点</b>
+      <p>AppID 与 HBuilderX 账号现在注册（阶段一期间并行等待=零阻塞），还是 rc 后再启动？</p>
+      <span class="rec">现在注册，关键路径零等待</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>⑤ 风险速览（沿开发计划 v1.0 对策不变）</h2>
+  <table>
+    <tr><th>风险</th><th>影响</th><th>对策</th></tr>
+    <tr><td class="risk-hi">小程序包体积红线</td><td class="n">主包 &gt;2MB 无法上传</td><td>packageData 全量分包 + 图片按需异步；manifest 分包已在架构预留</td></tr>
+    <tr><td>计时器后台挂起（小程序）</td><td class="n">组间计时不准</td><td>时间戳差值续算（domain 纯函数，已可 TDD）</td></tr>
+    <tr><td>uni-app 组件测试支持弱</td><td class="n">L2 覆盖率受限</td><td>组件层薄化——逻辑全在 domain（11 模块 ~90 用例已绿）</td></tr>
+    <tr><td>真机差异（WebView 内核）</td><td class="n">低端机白屏/动画残影</td><td>无 JS 依赖的可见性兜底 + 条件编译降级（端子站同款教训已内化）</td></tr>
+  </table>
+</section>
+
+<footer>
+  讨论稿 v1.0 · 2026-11-29 生成 · 配套文档：00项目管理/开发测试计划_2026-10-29.md（M0–M11 详表）· PRD v1.7.4 · SRS v2.8<br />
+  本页仅工程里程碑与既定需求，无第三方敏感信息；拍板后此图随决策更新版本。
+</footer>
+
+</div>
+</body>
+</html>
